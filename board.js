@@ -29,7 +29,7 @@ var pegs, pegs2, pegs3, pegs4, pegs5, funnelL, funnelR, funnel2L, funnel2R, funn
 var orbImageWidths = {};
 
 function getOrbScale(radius, texture, category) {
-    const defaultWidth = 512;
+    const defaultWidth = 256;
     const width = orbImageWidths[texture] || defaultWidth;
     
     // Target ratios relative to radius:
@@ -194,6 +194,106 @@ buildBoard();
 // run the renderer
 Render.run(render);
 
+const criticalEffectCanvas = document.createElement("canvas");
+criticalEffectCanvas.width = 400;
+criticalEffectCanvas.height = 800;
+criticalEffectCanvas.setAttribute("aria-hidden", "true");
+Object.assign(criticalEffectCanvas.style, {
+    position: "absolute",
+    inset: "0",
+    width: "400px",
+    height: "800px",
+    pointerEvents: "none",
+    zIndex: "4"
+});
+document.getElementById("field").appendChild(criticalEffectCanvas);
+const criticalEffectContext = criticalEffectCanvas.getContext("2d");
+const criticalParticles = [];
+const criticalBursts = [];
+const criticalLabels = [];
+let criticalEffectFrame = null;
+
+function triggerCriticalDropEffect(x, y, rewardLabel) {
+    const centerX = Math.max(16, Math.min(384, x));
+    const centerY = Math.max(16, Math.min(784, y));
+    const palette = ["#ff394d", "#ff6b4a", "#ffc857", "#fff1bb"];
+    for (let i = 0; i < 26; i++) {
+        const angle = (Math.PI * 2 * i / 26) + (Math.random() - 0.5) * 0.25;
+        const speed = 1.4 + Math.random() * 4.2;
+        const life = 34 + Math.floor(Math.random() * 22);
+        criticalParticles.push({
+            x: centerX, y: centerY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.1,
+            size: 2 + Math.random() * 3,
+            life, maxLife: life,
+            color: palette[Math.floor(Math.random() * palette.length)]
+        });
+    }
+    criticalBursts.push({ x: centerX, y: centerY, radius: 4, life: 24 });
+    criticalLabels.push({ x: centerX, y: centerY - 14, life: 52, text: `CRITICAL · 5x ${rewardLabel}` });
+    if (criticalEffectFrame === null) criticalEffectFrame = requestAnimationFrame(drawCriticalDropEffects);
+}
+
+function drawCriticalDropEffects() {
+    const ctx = criticalEffectContext;
+    ctx.clearRect(0, 0, 400, 800);
+    for (let i = criticalParticles.length - 1; i >= 0; i--) {
+        const p = criticalParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.12;
+        p.vx *= 0.985;
+        p.life--;
+        if (p.life <= 0) {
+            criticalParticles.splice(i, 1);
+            continue;
+        }
+        ctx.globalAlpha = p.life / p.maxLife;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+    }
+    for (let i = criticalBursts.length - 1; i >= 0; i--) {
+        const burst = criticalBursts[i];
+        burst.radius += 2.6;
+        burst.life--;
+        if (burst.life <= 0) {
+            criticalBursts.splice(i, 1);
+            continue;
+        }
+        ctx.globalAlpha = burst.life / 24;
+        ctx.strokeStyle = "#ffb84a";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(burst.x, burst.y, burst.radius, 0, Math.PI * 2);
+        ctx.stroke();
+    }
+    for (let i = criticalLabels.length - 1; i >= 0; i--) {
+        const label = criticalLabels[i];
+        label.y -= 0.45;
+        label.life--;
+        if (label.life <= 0) {
+            criticalLabels.splice(i, 1);
+            continue;
+        }
+        ctx.globalAlpha = Math.min(1, label.life / 12);
+        ctx.font = "bold 15px sans-serif";
+        ctx.textAlign = "center";
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#51151b";
+        ctx.fillStyle = "#fff0b1";
+        ctx.strokeText(label.text, label.x, label.y);
+        ctx.fillText(label.text, label.x, label.y);
+    }
+    ctx.globalAlpha = 1;
+    if (criticalParticles.length || criticalBursts.length || criticalLabels.length) {
+        criticalEffectFrame = requestAnimationFrame(drawCriticalDropEffects);
+    } else {
+        ctx.clearRect(0, 0, 400, 800);
+        criticalEffectFrame = null;
+    }
+}
+
 // create runner
 var runner = Runner.create({ fps: 60 });
 
@@ -211,24 +311,25 @@ function createOrb(spawner) {
         if (currentOrbsSuper < game.superSpawnCap) spawnPool = "super";
         else if (currentOrbs >= game.spawnCap) return;
     } else if (currentOrbs >= game.spawnCap) return;
-    if (game.mechanicsUnlocked >= 5) {
-        if (Math.random() < game.weatherChance) {createWeather(spawnPool); return}
+    if (Math.random() < game.diamondChance * game.weatherGainMult.diamondChance) {
+        if (game.mechanicsUnlocked >= 5 && Math.random() < game.weatherChance) createWeather(spawnPool);
+        else createDiamond(spawnPool);
+        return;
     }
-    if (Math.random() < game.diamondChance) {createDiamond(spawnPool); return}
     let chosenRarity = getRarity(spawner);
     if (game.highestRarity < chosenRarity) {
         game.highestRarity = chosenRarity;
         game.newraritylog[game.highestRarity] = formatTime(game.timePlayed);
         updateRarityList();
     }
-    game.ttlOrbSpawn++;
+    game.ttlOrbSpawn = game.ttlOrbSpawn.add(1);
     
     let variant = null;
     if (getSTUpAmt("SPW-3") > 0) {
         let mn4Level = getSTUpAmt("MN-4");
         let rand = Math.random();
         
-        if (mn4Level >= 4 && rand < 0.0014) {
+        if (mn4Level >= 4 && rand < 0.0015) {
             variant = "rainbow";
         } else if (rand < ((mn4Level*0.005)+0.01)) {
             variant = "glowing";
@@ -284,7 +385,7 @@ function createDiamond(spawnPool = "normal") {
         let mn4Level = getSTUpAmt("MN-4");
         let rand = Math.random();
         
-        if (mn4Level >= 4 && rand < 0.0014) {
+        if (mn4Level >= 4 && rand < 0.0015) {
             variant = "rainbow";
         } else if (rand < ((mn4Level*0.005)+0.01)) {
             variant = "glowing";
@@ -309,7 +410,7 @@ function createWeather(spawnPool = "normal") {
         let mn4Level = getSTUpAmt("MN-4");
         let rand = Math.random();
         
-        if (mn4Level >= 4 && rand < 0.001) {
+        if (mn4Level >= 4 && rand < 0.0015) {
             variant = "rainbow";
         } else if (rand < ((mn4Level*0.005)+0.01)) {
             variant = "glowing";
@@ -367,31 +468,40 @@ function checkCollisions() {
             if (bodies[i]._collected) continue;
             bodies[i]._collected = true;
             Composite.remove(engine.world, bodies[i]);
-            let moneyGain = rarityValues[bodies[i].rarity - 1] * game.moneyMultiplier * game.weatherMoney * slotMultiplier * variantMult * (game.boostTimes[0] ? 2 : 1);
+            let moneyGain = new Decimal(rarityValues[bodies[i].rarity - 1])
+                .times(game.moneyMultiplier).times(game.ropMoneyMultiplier).times(game.weatherMoney)
+                .times(game.weatherMult[1] * game.weatherGainMult.money * slotMultiplier * variantMult * (game.boostTimes[0] ? 2 : 1));
             if (game.mechanicsUnlocked >= 3) {
-                moneyGain *= (1.06**game.highestRarity)
+                moneyGain = moneyGain.times(1.06**game.highestRarity)
             }
             if (game.tiers >= 1) {
-                moneyGain *= (1.05 ** getSTUpAmt("MN-1"))
+                moneyGain = moneyGain.times(1.05 ** getSTUpAmt("MN-1"))
             }
-            game.orbsObtained[bodies[i].rarity - 1] += 1
-            game.money += moneyGain
-            game.totalMoney += moneyGain
+            const isCriticalDrop = Math.random() < CRITICAL_DROP_CHANCE;
+            if (isCriticalDrop) {
+                moneyGain = moneyGain.times(5);
+                triggerCriticalDropEffect(bodies[i].position.x, bodies[i].position.y, "MONEY");
+            }
+            const rarityIndex = bodies[i].rarity - 1;
+            const previousCount = game.orbsObtained[rarityIndex];
+            const nextCount = previousCount.add(game.weatherGainMult.obtained);
+            game.ropValue = game.ropValue.div(previousCount.add(1)).times(nextCount.add(1));
+            game.orbsObtained[rarityIndex] = nextCount;
+            game.money = game.money.add(moneyGain);
+            game.totalMoney = game.totalMoney.add(moneyGain);
             if (bodies[i].variant == null) {
                 bodies[i].variant = "regular"
             }
             bodies[i].variant = bodies[i].variant.charAt(0).toUpperCase() + bodies[i].variant.slice(1).toLowerCase();
-            if (moneyGain > game.mostValuableOrb["value"]) {
-                game.mostValuableOrb = {value: moneyGain, variant: bodies[i].variant, slotMulti: slotMultiplier, rarity: bodies[i].rarity}
+            if (moneyGain.gt(game.mostValuableOrb["value"])) {
+                game.mostValuableOrb = {value: moneyGain, variant: bodies[i].variant, slotMulti: slotMultiplier, rarity: bodies[i].rarity, critical: isCriticalDrop}
+            }
+            if (game.tiers >= 2 && Math.random() < 0.1) {
+                awardAutomationPoints(bodies[i].rarity);
             }
             updateText()
             updateVisuals()
             syncOrbCounts();
-            if (game.tiers >= 2) {
-                if (Math.random() < 0.1) {
-                    game.automationpts += bodies[i].rarity
-                }
-            }
         }
         else if (bodies[i].category === 'diamond' && disappear) {
             if (bodies[i]._collected) continue;
@@ -404,19 +514,20 @@ function checkCollisions() {
             if (game.difficulty === "extreme") {
                 mult = 0.5
             }
-            if (game.rebirths >= 50) {
-                mult *= (0.025 * game.rebirths) - 0.15
-            }
-            if (game.rebirths >= 80) {
-                mult *= 1.01**(game.rebirths - 80)
-            }
-            if (game.tiers >= 1) {
-                game.diamonds += 10 * mult * variantMult * slotMultiplier * 1+((15*game.tiers)/100)
-                game.totalDiamonds += 10 * mult * variantMult * slotMultiplier * 1+((15*game.tiers)/100)
+            mult *= getRebirthDiamondMultiplier(game.rebirths)
+            let diamondGain;
+            if (game.tiers >= 3) {
+                diamondGain = (10 * mult * variantMult * slotMultiplier * 1+((15*game.tiers)/100)) * game.weatherMult[2] * game.weatherGainMult.diamonds
             } else {
-                game.diamonds += 10 * mult * variantMult * 1+((15*game.tiers)/100)
-                game.totalDiamonds += 10 * mult * variantMult * 1+((15*game.tiers)/100)
+                diamondGain = (10 * mult * variantMult * 1+((15*game.tiers)/100)) * game.weatherMult[2] * game.weatherGainMult.diamonds
             };
+            const isCriticalDrop = Math.random() < CRITICAL_DROP_CHANCE;
+            if (isCriticalDrop) {
+                diamondGain *= 5;
+                triggerCriticalDropEffect(bodies[i].position.x, bodies[i].position.y, "DIAMONDS");
+            }
+            game.diamonds += diamondGain;
+            game.totalDiamonds += diamondGain;
             updateText()
             updateVisuals()
             syncOrbCounts();
@@ -425,7 +536,18 @@ function checkCollisions() {
             if (bodies[i]._collected) continue;
             bodies[i]._collected = true;
             Composite.remove(engine.world, bodies[i]);
-            game.weatherpts += variantMult;
+            const weatherPointsBefore = game.weatherpts;
+            if (game.tiers >= 3) {
+                game.weatherpts += 0.5*variantMult*slotMultiplier*game.weatherGainMult.weatherPoints
+            } else {
+                game.weatherpts += variantMult*game.weatherGainMult.weatherPoints
+            };
+            game.weatherpts += variantMult*game.weatherGainMult.weatherPoints;
+            const isCriticalDrop = Math.random() < CRITICAL_DROP_CHANCE;
+            if (isCriticalDrop) {
+                game.weatherpts += (game.weatherpts - weatherPointsBefore) * 4;
+                triggerCriticalDropEffect(bodies[i].position.x, bodies[i].position.y, "WEATHER POINTS");
+            }
             updateText()
             updateVisuals()
             syncOrbCounts();

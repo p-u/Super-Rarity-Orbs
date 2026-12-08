@@ -33,6 +33,125 @@ body {
     color: #ffffff;
 }
 
+.passiveWeatherPanel {
+    width: calc(100vw - 16px);
+    box-sizing: border-box;
+    margin: 8px;
+    padding: 9px 12px 10px;
+    background: #29283b;
+    border: 1px solid #625876;
+}
+
+.passiveWeatherHeader,
+.passiveWeatherDetails,
+.passiveWeatherLine {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.passiveWeatherLine strong {
+    color: #e6ca7a;
+    font-family: "VCR OSD MONO", monospace;
+    font-size: 16px;
+    letter-spacing: .04em;
+}
+
+#passiveWeatherCooldown {
+    color: #c6bfd4;
+    font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
+    font-size: 14px;
+    text-align: right;
+}
+
+.passiveWeatherLine {
+    flex-wrap: wrap;
+    color: #eeedf4;
+    font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.55;
+}
+
+.passiveWeatherItem {
+    color: var(--weather-color, #d5c3f0);
+}
+.passiveWeatherItem b { font-size: 18px; }
+.passiveWeatherBoostLine { justify-content: center; text-align: center; font-size: 19px; }
+
+#passiveWeatherBoost { color: #d8d1e7; }
+#WBoost { text-align: center; }
+
+.gameProgressBars {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: calc(100vw - 16px);
+    box-sizing: border-box;
+    margin: 8px;
+    padding: 9px 12px;
+    background: linear-gradient(180deg, #303044, #252536);
+    border: 2px solid #66667a;
+    box-shadow: inset 0 1px #ffffff14;
+}
+
+.gameProgressRow[hidden] { display: none; }
+
+.gameProgressRow {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.gameProgressHeading {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    color: #e6e4f0;
+    font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
+    font-size: 17px;
+    text-align: center;
+}
+
+.gameProgressHeading span:last-child {
+    color: #c8c6d5;
+    text-align: right;
+}
+
+.gameProgressTrack {
+    position: relative;
+    height: 24px;
+    overflow: hidden;
+    background: #171722;
+    border: 1px solid #77778a;
+    box-shadow: none;
+}
+
+.gameProgressFill {
+    width: 0;
+    height: 100%;
+}
+
+.rebirthProgressFill,
+.rebirthProgressTrack .gameProgressFill {
+    background: #9861ce;
+    transition: width 1s ease;
+}
+
+.rebirthProgressValue {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 10px;
+    text-align: center;
+    color: white;
+    text-shadow: 0 1px 2px #000;
+    font: 700 16px "Atkinson Hyperlegible Next", sans-serif;
+    z-index: 1;
+}
+
 p {
     margin: 6px;
     font-family: "Pixelated MS Sans Serif", Arial;
@@ -48,25 +167,31 @@ button {
     font-weight: 700;
 }
 
-#respecButton {
+#respecButton, .respecActionButton {
     background-image: linear-gradient(#ffaaaa, #cc5555);
     border: 2px solid #800;
     color: #300;
     font-weight: bold;
     padding: 10px;
-    border-radius: 5px;
+    border-radius: 0;
     font-family: 'Lexend Deca', sans-serif;
     transition: transform 0.1s;
+    min-width: 180px;
+    min-height: 62px;
 }
 
-#respecButton:hover {
+#respecButton:hover, .respecActionButton:hover {
     background-image: linear-gradient(#ffcccc, #ee7777);
     transform: scale(1.05);
 }
 
-#respecButton:active {
+#respecButton:active, .respecActionButton:active {
     transform: scale(0.95);
 }
+
+.skillTreeTopBar { display: flex; justify-content: center; align-items: center; gap: 20px; margin-top: 50px; flex-wrap: wrap; }
+.skillTreeTitle { font-size: 64px; text-align: center; margin: 0; }
+.skillTreeRespecActions { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
 
 #boardContainer {
     display: inline-block;
@@ -109,6 +234,20 @@ button {
     font-size: 18px;
     color: #efbf04;
 }
+
+#criticalDropChanceText {
+    margin: 2px 0 0;
+    color: #ff5964;
+    font-size: 16px;
+    line-height: 1.25;
+    max-width: 100%;
+    box-sizing: border-box;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+#ropStatsText { margin: 0; font-size: 18px; }
+#ropExplanation { margin: 3px 0 0; color: #fff; font-size: 16px; }
 
 #extraStatsMPS {
     margin: 0;
@@ -184,6 +323,9 @@ button {
     font-family: "Atkinson Hyperlegible Next", sans-serif;
 }
 
+#rebirthBulkDetails { display: block; }
+#rebirthBulkDetails[hidden] { display: none; }
+
 #rarities {
     display: inline-flex;
     flex-direction: column;
@@ -215,9 +357,253 @@ button {
 
 #raritiesHeader {
     width: 100%;
-    height: 75px;
+    min-height: 125px;
     background-image: linear-gradient(#eee, #bbb);
     border-bottom: 2px solid #666;
+    box-sizing: border-box;
+    padding-bottom: 8px;
+}
+
+.rarityLuckPicker { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; padding: 0 8px; color: #333; font: 18px "Pixelated MS Sans Serif", Arial, sans-serif; }
+.rarityLuckPicker input { width: 52px; padding: 4px; font: inherit; }
+.rarityLuckPicker button { font-family: "Pixelated MS Sans Serif", Arial, sans-serif; }
+.rarityLuckPicker p { flex-basis: 100%; margin: 1px 0 0; text-align: center; font: 16px "Pixelated MS Sans Serif", Arial, sans-serif; color: #444; }
+.settingsRarityPicker { color: #fff; font-size: 18px; }
+.settingsRarityPicker p { color: #fff; font-size: 18px; }
+.actionConfirmCard .resetCostsOptionButton { display: block; width: 100%; min-height: 58px; margin: 8px 0; background-image: linear-gradient(#ffaaaa, #cc5555); border: 2px solid #800; border-radius: 0; color: #300; font: 700 16px 'Lexend Deca', sans-serif; }
+.actionConfirmCard .resetCostsOptionButton:hover { background-image: linear-gradient(#ffcccc, #ee7777); }
+.actionConfirmModal[hidden] { display: none; }
+.actionConfirmModal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.68); }
+.actionConfirmCard { width: min(420px, calc(100vw - 32px)); padding: 20px; border: 2px solid #888; background: #29293b; color: #fff; box-shadow: 0 8px 32px #000; text-align: center; font-family: 'Lexend Deca', sans-serif; }
+.actionConfirmTitle { margin: 0 0 12px; font-size: 22px; }
+.actionConfirmCard button { min-width: 90px; min-height: 44px; padding: 7px 12px; background-image: linear-gradient(#ffaaaa, #cc5555); border: 2px solid #800; border-radius: 0; color: #300; font: 700 16px 'Lexend Deca', sans-serif; }
+.actionConfirmCard button:hover { background-image: linear-gradient(#ffcccc, #ee7777); }
+
+.weatherRollOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    color: #fff;
+    text-align: center;
+    font-family: "Lexend Deca", sans-serif;
+}
+
+.weatherRollTitle {
+    position: absolute;
+    top: 8%;
+    margin: 0;
+    font-size: clamp(26px, 5vw, 42px);
+}
+
+.weatherRollName {
+    width: 100%;
+    padding: 0 16px;
+    font-size: clamp(32px, 7vw, 56px);
+}
+
+.weatherRollChance,
+.weatherRollEffects {
+    position: absolute;
+    width: calc(100% - 32px);
+    margin: 0;
+}
+
+.weatherRollChance {
+    bottom: 150px;
+    font-size: 24px;
+}
+
+.weatherRollEffects {
+    bottom: 78px;
+    font-size: 18px;
+}
+
+.weatherRollClose {
+    position: absolute;
+    bottom: 20px;
+    padding: 8px 16px;
+    font-size: 18px;
+}
+
+.progressionOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    overflow: hidden;
+    padding: 28px 18px;
+    box-sizing: border-box;
+    color: #f4f0ff;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 42%, #342b4a 0, #181624 56%, #0e0d16 100%);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
+}
+
+.progressionOverlay > * { position: relative; z-index: 1; }
+.progressionOverlay[hidden] { display: none; }
+
+.progressionHeading {
+    margin: 0;
+    color: #c7b5ea;
+    font: 700 13px "VCR OSD MONO", monospace;
+    letter-spacing: .14em;
+}
+
+.progressionShout {
+    margin: 0;
+    color: #fff;
+    font: 700 clamp(34px, 7vw, 72px) "Pixelated MS Sans Serif", Arial, sans-serif;
+    letter-spacing: .025em;
+    text-shadow: 0 3px #5d3f82, 0 0 24px #a982e888;
+}
+
+.progressionShout[hidden] { display: none; }
+.progressionShout.is-popping { animation: progressionPop 420ms cubic-bezier(.2,.85,.25,1.3) both; }
+
+.progressionStats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(190px, 1fr));
+    width: min(640px, 100%);
+    border: 1px solid #655678;
+    background: #171521cc;
+    text-align: left;
+}
+
+.progressionStats > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    min-height: 40px;
+    padding: 7px 12px;
+    border-bottom: 1px solid #40394e;
+}
+
+.progressionStats > div:nth-child(odd) { border-right: 1px solid #40394e; }
+.progressionStats span { color: #bcb4cb; }
+.progressionStats b { color: #f7f3ff; text-align: right; font-size: 16px; }
+.progressionStats sup { color: #d8c8f6; font-size: 11px; }
+.progressionFromTo { display: inline-flex; align-items: baseline; gap: 12px; white-space: nowrap; }
+.progressionFromTo i { color: #a99abd; font-style: normal; font-weight: 400; }
+.progressionCountClip { display: inline-block; height: 1.2em; overflow: hidden; vertical-align: bottom; text-align: left; }
+.progressionCountReel { display: flex; flex-direction: column; line-height: 1.2em; will-change: transform; }
+.progressionCountReel > span { display: block; height: 1.2em; }
+.progressionRebirth .progressionStats { grid-template-columns: 1fr; width: min(760px, 100%); }
+.progressionRebirth .progressionStats > div:nth-child(odd) { border-right: 0; }
+
+.progressionFeature {
+    width: min(640px, 100%);
+    margin: 0;
+    padding: 12px 16px;
+    box-sizing: border-box;
+    color: #ffe7a5;
+    border-left: 3px solid #d8b85d;
+    background: #45371988;
+    font-size: 16px;
+    line-height: 1.45;
+}
+
+.progressionFeature[hidden] { display: none; }
+
+.progressionClose {
+    min-width: 190px;
+    padding: 10px 18px;
+    border: 2px solid #b9a3dc;
+    color: #f7f1ff;
+    background: #302541;
+    font: 700 16px "Pixelated MS Sans Serif", Arial, sans-serif;
+}
+
+.progressionTier {
+    background:
+        radial-gradient(ellipse at 50% 38%, #765a2638 0, transparent 44%),
+        radial-gradient(ellipse at 50% 42%, #292034 0, #100f18 68%, #09090f 100%);
+}
+
+.progressionTier::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: 50%;
+    left: 50%;
+    width: min(72vmin, 680px);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border: 1px solid #d5b9674a;
+    outline: 1px solid #d5b96724;
+    outline-offset: 10px;
+    box-shadow: 0 0 0 24px #d5b9670d, 0 0 80px #d9b85820;
+    border-radius: 50%;
+    animation: tierSealTurn 24s linear infinite;
+}
+
+.progressionTier .progressionHeading { color: #d5bd7d; }
+.progressionTier .progressionShout {
+    color: #fff1c4;
+    font-family: "Alagard", "Pixelated MS Sans Serif", serif;
+    letter-spacing: .06em;
+    text-shadow: 0 2px #705523, 0 0 28px #f0d0718c;
+}
+.progressionTier .progressionStats {
+    grid-template-columns: 1fr;
+    width: min(760px, 100%);
+    border-color: #76633d;
+    background: #17140fcc;
+}
+.progressionTier .progressionStats > div {
+    min-height: 48px;
+    border-color: #4b402d;
+}
+.progressionTier .progressionStats > div:nth-child(odd) { border-right: 0; }
+.progressionTier .progressionStats > div > span:first-child { font-size: 20px; }
+.progressionTier .progressionStats b { color: #ffedbd; font-size: 22px; }
+.progressionTier .progressionStats sup { color: #e8cc7b; }
+.progressionTier .progressionFeature {
+    width: min(760px, 100%);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #ffe7a5;
+    font-size: clamp(24px, 3.2vw, 36px);
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    text-shadow: 0 2px #705523, 0 0 18px #f0d07166;
+}
+.progressionTier .progressionClose { border-color: #d2b760; color: #fff1c4; background: #392e19; }
+
+@keyframes progressionPop {
+    0% { opacity: 0; transform: scale(.58); }
+    72% { opacity: 1; transform: scale(1.08); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes tierSealTurn { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+.weatherRollChance[hidden],
+.weatherRollEffects[hidden],
+.weatherRollClose[hidden] { display: none; }
+
+@media (max-width: 520px) {
+    .progressionOverlay { gap: 12px; }
+    .progressionStats { grid-template-columns: 1fr; }
+    .progressionStats > div:nth-child(odd) { border-right: 0; }
+    .progressionFeature { font-size: 14px; }
 }
 
 .raritySlot {
@@ -440,6 +826,10 @@ button {
 
 @media only screen and (max-width: 600px) {
 
+    #passiveWeatherCooldown { font-size: 11px; }
+
+    .gameProgressHeading { font-size: 12px; }
+
     #info,
     #boosts,
     #rarities {
@@ -525,21 +915,161 @@ button {
 
 .tutorial {
     position: fixed;
-    top: 20%;
-    width: 320px;
-    background: white;
-    padding: 15px;
-    border-radius: 12px;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
     z-index: 1000;
+    left: 50%;
+    bottom: 14px;
+    width: min(760px, calc(100vw - 28px));
+    transform: translateX(-50%);
+    box-sizing: border-box;
+    overflow: hidden;
+    color: #f3f3f6;
+    background: linear-gradient(180deg, #444451 0%, #343440 100%);
+    border: 2px solid #858594;
+    border-radius: 0;
+    box-shadow: 0 5px 24px #080812bb, inset 0 1px #ffffff20;
+    font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
+    transition: width 180ms ease, background-color 180ms ease;
 }
 
-.tutorial.left {
-    left: 5%;
+.tutorialTopline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 42px;
+    padding: 7px 9px 7px 14px;
+    background: linear-gradient(90deg, #28283a, #343443);
+    border-bottom: 1px solid #737382;
 }
 
-.tutorial.right {
-    right: 5%;
+.tutorialStepLabel {
+    color: #f4d36e;
+    font-family: "VCR OSD MONO", monospace;
+    font-size: 13px;
+    letter-spacing: .045em;
+}
+
+.tutorialGoalLabel {
+    margin-top: 4px;
+    color: #c7c7d2;
+    font-size: 12px;
+}
+
+.tutorialCollapsedSummary { display: none; }
+.tutorialCollapsedTrack {
+    display: block;
+    width: 120px;
+    height: 6px;
+    overflow: hidden;
+    background: #20202c;
+    border: 1px solid #777785;
+    border-radius: 2px;
+}
+.tutorialCollapsedTrack > span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, #f1c44e, #ffe28a);
+    transition: width 220ms ease;
+}
+
+.tutorialToggle {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 30px;
+    margin: 0;
+    padding: 0;
+    color: #fff;
+    background: linear-gradient(#6e6e7e, #4a4a58);
+    border: 1px solid #a0a0ad;
+    border-radius: 3px;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.tutorialToggle:hover { background: linear-gradient(#858594, #595967); }
+
+.tutorialMain { padding: 10px 14px 12px; }
+
+.tutorialContent {
+    min-height: 42px;
+    margin: 0 0 10px;
+    color: #f4f4f6;
+    font-size: 15px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.tutorialActions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.tutorialProgress {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    color: #d0d0dc;
+    font-size: 12px;
+}
+
+.tutorialProgressTrack {
+    flex: 1;
+    max-width: 220px;
+    height: 7px;
+    overflow: hidden;
+    background: #20202c;
+    border: 1px solid #777785;
+    border-radius: 2px;
+}
+
+.tutorialProgressTrack > span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, #f1c44e, #ffe28a);
+    transition: width 220ms ease;
+}
+
+.tutorialNext {
+    min-width: 132px;
+    margin: 0;
+    padding: 8px 12px;
+    color: #272211;
+    background: linear-gradient(#ffe995, #d4b449);
+    border: 2px solid #8b7430;
+    border-radius: 3px;
+    box-shadow: inset 0 1px #fff8d5;
+    touch-action: none;
+    user-select: none;
+}
+
+.tutorialNext:hover { background: linear-gradient(#fff0ad, #e2c257); }
+.tutorialNext:active { background: linear-gradient(#d4b449, #f1d873); }
+.tutorialNext.is-waiting { color: #dedede; background: linear-gradient(#686875, #50505d); border-color: #888894; box-shadow: none; }
+
+.tutorial.is-collapsed .tutorialMain { display: none; }
+.tutorial.is-collapsed .tutorialTopline { border-bottom: 0; }
+.tutorial.is-collapsed .tutorialCollapsedSummary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 5px;
+    color: #d0d0dc;
+    font-size: 12px;
+}
+
+@media (max-width: 540px) {
+    .tutorial { bottom: 8px; width: calc(100vw - 16px); }
+    .tutorialMain { padding: 8px 10px 10px; }
+    .tutorialContent { font-size: 14px; min-height: 52px; }
+    .tutorialActions { align-items: stretch; flex-direction: column; gap: 8px; }
+    .tutorialProgressTrack { max-width: none; }
+    .tutorialNext { width: 100%; }
 }
 
 .hidden {
